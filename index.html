@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bridge Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#222;--mid:#777;--line:#bbb;--fill:#f3f3f3;--fill2:#e6e6e6;--bg:#dcdcd8;--hl:#ffe98a;--sketch:'Kalam','Comic Sans MS',cursive;--ai:#5b47d6;--ai-bg:#efebff;--ai-soft:#cfc6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:14px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;color:var(--ink)}
+button,input,textarea,select{font:inherit;color:inherit}
+.topbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 16px;background:#fff;border-bottom:2px solid var(--ink)}
+.topbar h1{font-family:var(--sketch);font-size:20px;margin:0 8px 0 0}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:5px 10px;cursor:pointer;border-right:1px solid var(--ink)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--ink);color:#fff}
+.topbar .links{font-size:12px;color:var(--mid)}
+.topbar a{color:var(--ink)}
+.stage{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:flex-start;padding:24px 16px}
+.device .label{font-family:var(--sketch);font-size:17px;text-align:center;margin-bottom:6px}
+.phone{width:375px;max-width:calc(100vw - 32px);height:760px;border:2px solid var(--ink);border-radius:30px;background:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;box-shadow:5px 5px 0 rgba(0,0,0,.15)}
+.statusbar{height:28px;flex:none;font-size:11px;display:flex;justify-content:space-between;padding:8px 22px 0;color:var(--mid)}
+.screen{flex:1;display:flex;flex-direction:column;min-height:0}
+.hdr{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1.5px solid var(--ink);min-height:48px;flex:none}
+.hdr .ttl{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hdr .sub{font-weight:400;font-size:11px;color:var(--mid)}
+.icon-btn{border:1.5px solid var(--ink);background:#fff;border-radius:6px;min-width:34px;height:34px;cursor:pointer;position:relative;padding:0 6px}
+.badge{position:absolute;top:-6px;right:-6px;background:var(--ink);color:#fff;border-radius:999px;font-size:10px;min-width:16px;height:16px;line-height:16px;text-align:center;padding:0 4px}
+.body{flex:1;overflow-y:auto;padding:12px}
+.chat{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--fill)}
+.foot{border-top:1.5px solid var(--ink);padding:8px 10px;display:flex;flex-direction:column;gap:6px;flex:none;background:#fff}
+.row{display:flex;gap:8px;align-items:center}
+.row.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.btn{border:1.5px solid var(--ink);background:#fff;border-radius:6px;padding:8px 12px;cursor:pointer;text-align:center}
+.btn:hover{background:var(--fill)}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.primary:hover{background:#444}
+.btn.big{padding:14px;font-size:17px;width:100%;font-weight:700}
+.btn.sm{padding:4px 8px;font-size:12px}
+.btn.ghost{border-style:dashed}
+.btn[disabled]{opacity:.4;cursor:default}
+.linkbtn{background:none;border:0;text-decoration:underline;cursor:pointer;padding:0;color:var(--mid);font-size:12px}
+.card{border:1.5px solid var(--ink);border-radius:8px;padding:10px;margin-bottom:10px;background:#fff}
+.card.click{cursor:pointer}
+.card.click:hover{background:var(--fill)}
+.card.warn{background:var(--hl)}
+.h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mid);margin:14px 0 6px}
+.muted{color:var(--mid);font-size:12px}
+.chip{font-size:11px;border:1px solid var(--ink);border-radius:999px;padding:1px 8px;white-space:nowrap;background:#fff}
+.chip.dark{background:var(--ink);color:#fff}
+.chip.warn{background:var(--hl)}
+.chip.live::before{content:"● ";color:#000}
+.bar{height:8px;border:1px solid var(--ink);border-radius:4px;overflow:hidden;background:#fff}
+.bar>i{display:block;height:100%;background:repeating-linear-gradient(45deg,#444 0 4px,#888 4px 8px)}
+.tracker{display:flex;margin:0;padding:8px 6px 6px;list-style:none;border-bottom:1.5px solid var(--ink);background:#fff;flex:none}
+.tracker li{flex:1;text-align:center;font-size:9.5px;line-height:1.15;position:relative;color:var(--mid)}
+.tracker li::before{content:"";display:block;width:14px;height:14px;margin:0 auto 3px;border:1.5px solid var(--ink);border-radius:50%;background:#fff;position:relative;z-index:1}
+.tracker li::after{content:"";position:absolute;top:7px;left:-50%;width:100%;border-top:1.5px dashed var(--line)}
+.tracker li:first-child::after{display:none}
+.tracker li.done::before{background:var(--ink)}
+.tracker li.done,.tracker li.cur{color:var(--ink)}
+.tracker li.cur::before{background:var(--hl);box-shadow:0 0 0 3px #fff,0 0 0 4.5px var(--ink)}
+.tracker li.cur{font-weight:700}
+.bubble{max-width:82%;border:1.5px solid var(--ink);border-radius:12px;padding:7px 10px;background:#fff;white-space:normal;word-wrap:break-word}
+.bubble.me{align-self:flex-end;background:var(--fill2)}
+.bubble.ai{border-color:var(--ai);background:var(--ai-bg);border-radius:4px 14px 14px 14px;position:relative;margin-left:30px;box-shadow:2px 2px 0 var(--ai-soft)}
+.bubble.ai::before{content:"✨";position:absolute;left:-32px;top:0;width:24px;height:24px;border-radius:50%;background:var(--ai);color:#fff;font-size:12px;line-height:24px;text-align:center;border:1.5px solid var(--ai)}
+.bubble.ai .from{color:var(--ai);font-weight:700}
+.bubble.ai .from span{color:var(--mid);font-weight:400}
+.typing.ai-typing{color:var(--ai);font-style:normal;margin-left:30px;background:var(--ai-bg);border:1.5px dashed var(--ai);border-radius:999px;padding:3px 10px}
+.banner.ai-note{background:var(--ai-bg);border-color:var(--ai);color:var(--ink)}
+.bubble.child{border-width:2.5px}
+.from{font-size:10px;color:var(--mid);margin-bottom:2px;text-transform:uppercase;letter-spacing:.05em;display:flex;gap:6px;align-items:center}
+.sys{align-self:center;font-size:11px;color:var(--mid);border:1px dashed var(--line);background:#fff;border-radius:999px;padding:2px 10px;text-align:center;max-width:90%}
+.tr{font-size:10.5px;color:var(--mid);margin-top:4px;border-top:1px dotted var(--line);padding-top:3px}
+.typing{align-self:flex-start;font-size:12px;color:var(--mid);font-style:italic}
+.ph{border:1.5px solid var(--ink);border-radius:6px;background:linear-gradient(to top right,transparent calc(50% - 1px),var(--line) 50%,transparent calc(50% + 1px)),linear-gradient(to top left,transparent calc(50% - 1px),var(--line) 50%,transparent calc(50% + 1px));background-color:#fff}
+.file{display:flex;gap:8px;align-items:center;border:1.5px solid var(--ink);border-radius:6px;padding:6px;margin-top:5px;background:#fff;font-size:12px}
+.file .ph{width:30px;height:30px;flex:none}
+input.txt,textarea.txt,select.txt{border:1.5px solid var(--ink);border-radius:6px;padding:8px;background:#fff;width:100%}
+textarea.txt{resize:vertical;min-height:60px}
+.toast{position:absolute;top:30px;left:8px;right:8px;z-index:30;border:2px solid var(--ink);border-radius:14px;background:#fff;padding:8px 10px;box-shadow:0 5px 0 rgba(0,0,0,.18);cursor:pointer;animation:drop .25s ease-out}
+.toast .app{font-size:10px;color:var(--mid);text-transform:uppercase;letter-spacing:.06em}
+@keyframes drop{from{transform:translateY(-120%)}to{transform:none}}
+.overlay{position:absolute;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;z-index:20}
+.sheet{background:#fff;border-top:2px solid var(--ink);border-radius:18px 18px 0 0;width:100%;padding:14px;max-height:85%;overflow:auto}
+.sheet h3{margin:0 0 10px}
+.opt{display:block;width:100%;text-align:left;margin-bottom:8px}
+.opt.on{background:var(--ink);color:#fff}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{border:1.5px solid var(--ink);border-radius:10px;background:#fff;padding:18px 8px;text-align:center;cursor:pointer;font-size:15px;font-weight:600}
+.tile .em{font-size:30px;display:block;margin-bottom:6px}
+.tile:hover{background:var(--fill)}
+.celebrate{border:2px solid var(--ink);border-radius:12px;text-align:center;padding:18px 12px;background:var(--hl);margin-bottom:12px}
+.celebrate .em{font-size:44px;line-height:1}
+.timeline{list-style:none;margin:0;padding:0 0 0 14px;border-left:1.5px dashed var(--ink)}
+.timeline li{position:relative;padding:0 0 8px 6px;font-size:12.5px}
+.timeline li::before{content:"";position:absolute;left:-20px;top:4px;width:9px;height:9px;border:1.5px solid var(--ink);border-radius:50%;background:#fff}
+.timeline li.child::before{background:var(--ink)}
+.timeline .t{color:var(--mid);font-size:11px;margin-right:4px}
+.react{display:flex;gap:6px;flex-wrap:wrap}
+.react button{border:1.5px solid var(--ink);border-radius:999px;background:#fff;padding:3px 10px;cursor:pointer;font-size:16px}
+.react button.on{background:var(--hl)}
+.watch{font-size:11px;border:1.5px solid var(--ink);border-radius:999px;padding:2px 8px;background:var(--hl);white-space:nowrap}
+.banner{border:1.5px solid var(--ink);border-radius:8px;padding:8px 10px;background:var(--hl);font-size:13px}
+.parent-ui{font-size:16px}
+.parent-ui .muted{font-size:13px}
+.parent-ui .bubble{font-size:16px}
+.parent-ui .tracker li{font-size:10.5px}
+ul.plain{margin:4px 0 0;padding-left:18px}
+/* wizard */
+.wiz{width:360px;max-width:calc(100vw - 32px);background:#fff;border:2px dashed var(--ink);border-radius:10px;padding:12px;font-size:13px}
+.wiz h2{font-family:var(--sketch);margin:0 0 4px;font-size:20px}
+.wiz fieldset{border:1.5px solid var(--ink);border-radius:8px;margin:10px 0 0;padding:8px 10px}
+.wiz legend{font-weight:700;padding:0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.wiz .btn{padding:5px 8px;font-size:12px}
+.wiz .wrap{display:flex;flex-wrap:wrap;gap:6px}
+.wiz .script{max-height:170px;overflow:auto;border:1px solid var(--line);border-radius:6px}
+.wiz .script button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:#fff;padding:5px 7px;cursor:pointer;font-size:12px}
+.wiz .script button:hover{background:var(--fill)}
+.wiz .script button.next{background:var(--hl)}
+.wiz label.ck{display:flex;gap:6px;align-items:center}
+.hidden{display:none!important}
+@media (max-width:520px){
+  body.single .topbar{display:none}
+  body.single .stage{padding:0}
+  body.single .device .label{display:none}
+  body.single .phone{width:100vw;max-width:none;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>Bridge · wireframe prototype</h1>
+  <div class="seg" id="viewSeg">
+    <button data-view="both">Both phones</button>
+    <button data-view="parent">Parent</button>
+    <button data-view="child">Child</button>
+    <button data-view="wizard">Wizard only</button>
+  </div>
+  <label class="row" style="gap:4px"><input type="checkbox" id="wizToggle"> Wizard panel</label>
+  <span class="links">Open in separate windows (they stay in sync):
+    <a href="?view=parent" target="_blank">parent</a> ·
+    <a href="?view=child" target="_blank">child</a> ·
+    <a href="?view=wizard" target="_blank">wizard</a></span>
+</div>
+<main class="stage">
+  <section class="device" id="devP"><div class="label">PARENT — Eunji (“Mom”), 46</div><div class="phone parent-ui"><div class="statusbar"><span>9:41</span><span>▮▮▮ ◔</span></div><div class="screen" id="scrP"></div></div></section>
+  <section class="device" id="devC"><div class="label">CHILD — Jenny, 23</div><div class="phone"><div class="statusbar"><span>9:41</span><span>▮▮▮ ◔</span></div><div class="screen" id="scrC"></div></div></section>
+  <aside class="wiz" id="wiz"></aside>
+</main>
+
+<script>
+/* ============================================================
+   Data / constants
+   ============================================================ */
+const KEY = 'bridge-proto-v1';
+const PARENT = 'Eunji', PARENT_ROLE = 'Mom', CHILD = 'Jenny', SIBLING = 'David';
+const LANGS = { ko: 'Korean (한국어)', es: 'Spanish (Español)', en: 'English (no translation)' };
+const LANG_SHORT = { ko: '한국어', es: 'Español', en: 'English' };
+
+const INS_STEPS = ['Describe problem', 'Gather documents', 'Prepare script', 'Make the call', 'Record outcome'];
+const GEN_STEPS = ['Describe', 'Gather info', 'Prepare', 'Do it', 'Wrap up'];
+const CATS = {
+  insurance: { label: 'Call insurance', icon: '📞', title: 'Call insurance about a claim', script: 'insurance' },
+  translate: { label: 'Translate a document', icon: '📄', title: 'Translate a document', script: 'generic' },
+  doctor:    { label: 'Doctor appointment', icon: '🩺', title: "Make a doctor's appointment", script: 'generic' },
+  other:     { label: 'Something else', icon: '💬', title: 'Get help', script: 'generic' },
+};
+const SCRIPTS = {
+  insurance: [
+    { text: `Hi ${PARENT}! I'll help you call your insurance company. First, let's get your documents ready. Do you have your insurance card and the letter from the insurance company?`, step: 1 },
+    { text: `Great. On the insurance card, please find the “Member ID”. Can you type it for me?`, step: 1 },
+    { text: `Hmm, that looks like the Group number, not the Member ID. The Member ID is usually on the front, right under your name. Could you check again? If it's hard, you can ask ${CHILD} for help.`, step: 1, trouble: 'Could not find the Member ID on the insurance card (2 tries)' },
+    { text: `Thank you, I have everything I need! Here is what to say on the phone:\n\n“Hello, I'm calling about claim #CLM-20931 for an MRI on October 3. It was denied for pre-authorization, but my doctor's office says they sent it. Could you please review the claim again?”`, step: 2, clearTrouble: true },
+    { text: `When you're ready, call Blue Cross at 1-800-555-0142 (on the back of your card). Tell me what they say and I'll help you answer.`, step: 3 },
+    { text: `Got it — they will re-process the claim. Your reference number is R-48213. It takes 10–14 business days. Did they ask you to do anything else?`, step: 4 },
+    { text: `All done! Tap “I'm done” and I'll write a short summary for ${CHILD} and ${SIBLING}.`, step: 4, ready: true },
+  ],
+  generic: [
+    { text: `Hi ${PARENT}! I'm here to help. Can you tell me a bit more, or take a photo of the letter or document?`, step: 1 },
+    { text: `Thanks. Here's the plan: 1) gather what we need, 2) prepare what to say, 3) do it together. Do you have everything nearby?`, step: 1 },
+    { text: `Okay! Here is what to say, in simple English:\n\n“Hello, my name is ${PARENT} Park. I'm calling to make a follow-up appointment with Dr. Kim. Do you have anything next week?”`, step: 2 },
+    { text: `Go ahead when you're ready. Tell me how it goes — I'm right here.`, step: 3 },
+    { text: `Great job! Tap “I'm done” and I'll prepare a summary for your family.`, step: 4, ready: true },
+  ],
+};
+const AI_QUICK = ['Take your time — I\'m right here.', 'Could you take a photo of it?', `Would you like to ask ${CHILD} for help?`, 'Sorry, could you say that again in a different way?'];
+
+const DECLINES = [
+  { en: "I'm in class right now and can't help right away. I'll look at it later tonight — you're doing great! ❤️", ko: '지금 수업 중이라 바로 도와드리기 어려워요. 오늘 밤에 꼭 확인할게요. 잘하고 계세요! ❤️', es: 'Estoy en clase ahora y no puedo ayudarte de inmediato. Lo veré esta noche. ¡Lo estás haciendo muy bien! ❤️' },
+  { en: "I'm at work right now. I'll check this as soon as I'm free. The AI can keep helping you until then.", ko: '지금 일하는 중이에요. 시간 나면 바로 확인할게요. 그동안 AI가 계속 도와줄 거예요.', es: 'Estoy en el trabajo. Lo revisaré en cuanto esté libre. La IA puede seguir ayudándote mientras tanto.' },
+  { en: "Sorry, I can't talk right now. Can we look at this together tomorrow?", ko: '미안해요, 지금은 어려워요. 내일 같이 볼까요?', es: 'Lo siento, ahora no puedo. ¿Lo vemos juntos mañana?' },
+];
+const FEEDBACK = [
+  { en: 'Great job, Mom! 👏', ko: '엄마, 정말 잘하셨어요! 👏', es: '¡Muy bien hecho, mamá! 👏' },
+  { en: 'Thank you for handling this yourself ❤️', ko: '직접 해결해 주셔서 고마워요 ❤️', es: 'Gracias por encargarte tú misma ❤️' },
+  { en: "I'll follow up on the open item this weekend.", ko: '남은 일은 이번 주말에 제가 확인할게요.', es: 'Me encargo de lo pendiente este fin de semana.' },
+];
+const PARENT_REPLIES = ['Thank you, sweetie ❤️', 'Couldn\'t do it without you!', 'Call me this weekend 😊'];
+const HELP_NOTES = ["I'm stuck, can you look?", 'Please call me when you can', 'Can you check this is right?'];
+const SYS_TR = {
+  joined:   { en: `${CHILD} joined the conversation`, ko: `${CHILD}가 대화에 참여했어요`, es: `${CHILD} se unió a la conversación` },
+  left:     { en: `${CHILD} left the conversation`, ko: `${CHILD}가 대화에서 나갔어요`, es: `${CHILD} salió de la conversación` },
+};
+const CONTEXT_FILES = ['Insurance card (front).jpg', 'Insurance card (back).jpg', 'Blue Cross denial letter.pdf', "Dr. Kim's pre-authorization email.pdf"];
+const REACTIONS = ['❤️', '👏', '🙏', '💪'];
+
+/* ============================================================
+   State
+   ============================================================ */
+const uid = () => Math.random().toString(36).slice(2, 9);
+const now = () => Date.now();
+const MIN = 60e3;
+
+function mkTask(o) {
+  return Object.assign({
+    id: uid(), title: '', cat: 'other', status: 'active', step: 0, steps: GEN_STEPS.slice(),
+    msgs: [], events: [], script: 'generic', si: 0, trouble: null, help: null,
+    watching: false, joined: false, contexts: [], startedAt: now(), doneAt: null,
+    summary: null, feedback: [], reactions: [], aiTyping: false, lastAt: now(),
+  }, o);
+}
+const M = (from, text, ago, extra) => Object.assign({ id: uid(), from, text, ts: now() - ago * MIN }, extra || {});
+const E = (text, ago, who) => ({ ts: now() - ago * MIN, text, who: who || 'system' });
+
+function scenario(kind) {
+  const S = { v: 1, lang: 'ko', autoAI: true, tasks: [], notifs: [], rev: 0 };
+  const dmv = mkTask({
+    title: 'Translate DMV renewal letter', cat: 'translate', status: 'done', step: 4,
+    startedAt: now() - 26 * 60 * MIN, doneAt: now() - 25.4 * 60 * MIN, lastAt: now() - 25.4 * 60 * MIN, si: 5,
+    msgs: [
+      M('parent', 'I got this letter from DMV. What does it say?', 26 * 60, { attach: 'DMV letter.jpg' }),
+      M('ai', 'This letter says your car registration expires on December 31. You can renew online at dmv.ca.gov. The fee is $212.', 26 * 60 - 1),
+      M('parent', 'Ok thank you. Can I do it on the phone?', 26 * 60 - 5),
+      M('ai', 'Yes — you can renew on your phone at dmv.ca.gov. You will need the RIN number on the top of the letter.', 26 * 60 - 6),
+    ],
+    events: [E('Mom started the task', 26 * 60, 'parent'), E('AI translated the letter', 26 * 60 - 1, 'ai'), E('Mom marked the task complete', 25.4 * 60, 'parent')],
+    summary: { outcome: 'The letter says the car registration expires Dec 31. It can be renewed online at dmv.ca.gov for $212.', open: ['Renew online before Dec 31'] },
+  });
+  if (kind === 'child') {
+    const ins = mkTask({
+      title: 'Call insurance about denied MRI claim', cat: 'insurance', script: 'insurance', steps: INS_STEPS.slice(),
+      step: 1, si: 3, startedAt: now() - 14 * MIN, lastAt: now() - 3 * MIN,
+      trouble: { reason: SCRIPTS.insurance[2].trouble, ts: now() - 5.8 * MIN },
+      msgs: [
+        M('parent', 'My insurance denied the MRI I got in October. I need to call them but my English on the phone is not good.', 14),
+        M('ai', SCRIPTS.insurance[0].text, 13.6),
+        M('parent', 'Yes I have the card and the letter.', 10),
+        M('ai', SCRIPTS.insurance[1].text, 9.8),
+        M('parent', 'Is it 7730015?', 6),
+        M('ai', SCRIPTS.insurance[2].text, 5.8),
+        M('parent', "I don't see it. There are many numbers 😥", 3),
+      ],
+      events: [E('Mom started the task', 14, 'parent'), E('Step 2: Gather documents', 13.6, 'ai'), E('⚠ AI noticed: ' + SCRIPTS.insurance[2].trouble, 5.8, 'ai')],
+    });
+    const doc = mkTask({
+      title: 'Book follow-up with Dr. Kim', cat: 'doctor', step: 1, si: 1,
+      startedAt: now() - 22 * MIN, lastAt: now() - 21.6 * MIN,
+      msgs: [M('parent', 'I need to make a follow-up appointment with Dr. Kim for my knee.', 22), M('ai', SCRIPTS.generic[0].text, 21.6)],
+      events: [E('Mom started the task', 22, 'parent'), E('Step 2: Gather info', 21.6, 'ai')],
+    });
+    S.tasks = [ins, doc, dmv];
+    S.notifs = [
+      { id: uid(), to: 'c', kind: 'started', taskId: doc.id, title: `${PARENT_ROLE} started a task`, body: doc.title, ts: now() - 22 * MIN, read: true },
+      { id: uid(), to: 'c', kind: 'started', taskId: ins.id, title: `${PARENT_ROLE} started a task`, body: ins.title, ts: now() - 14 * MIN, read: false },
+      { id: uid(), to: 'c', kind: 'trouble', taskId: ins.id, title: `${PARENT_ROLE} may be stuck`, body: ins.title + ' — ' + ins.trouble.reason, ts: now() - 5.8 * MIN, read: false },
+    ];
+  } else if (kind === 'parent') {
+    dmv.feedback = [{ id: uid(), from: 'c', heart: true, text: FEEDBACK[1].en, tr: FEEDBACK[1], ts: now() - 25 * 60 * MIN, seen: false }];
+    S.tasks = [dmv];
+    S.notifs = [{ id: uid(), to: 'p', kind: 'feedback', taskId: dmv.id, title: `${CHILD} sent you a message`, body: '❤️ ' + FEEDBACK[1].ko, ts: now() - 25 * 60 * MIN, read: false }];
+  }
+  return S;
+}
+
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+if (!S || S.v !== 1) S = scenario('child');
+
+function persist() {
+  S.rev = (S.rev || 0) + 1;
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  try { bc && bc.postMessage(S); } catch (e) {}
+}
+function save() { persist(); renderAll(); }
+let bc = null;
+try { bc = new BroadcastChannel(KEY); bc.onmessage = e => { if (e.data && (e.data.rev || 0) >= (S.rev || 0)) { S = e.data; renderAll(); } }; } catch (e) {}
+window.addEventListener('storage', e => { if (e.key === KEY && e.newValue) { try { const n = JSON.parse(e.newValue); if ((n.rev || 0) >= (S.rev || 0)) { S = n; renderAll(); } } catch (x) {} } });
+
+const T = id => S.tasks.find(t => t.id === id);
+
+/* ============================================================
+   Actions (shared, synced)
+   ============================================================ */
+function event(t, text, who) { t.events.push({ ts: now(), text, who: who || 'system' }); t.lastAt = now(); }
+function notify(to, kind, t, title, body) { S.notifs.push({ id: uid(), to, kind, taskId: t ? t.id : null, title, body, ts: now(), read: false }); }
+function pushMsg(t, from, text, extra) { t.msgs.push(Object.assign({ id: uid(), from, text, ts: now() }, extra || {})); t.lastAt = now(); }
+
+function setStep(t, step) {
+  if (step == null || step === t.step) return;
+  t.step = Math.max(0, Math.min(t.steps.length - 1, step));
+  event(t, `Step ${t.step + 1}: ${t.steps[t.step]}`, 'ai');
+}
+function setTrouble(t, reason) {
+  t.trouble = { reason, ts: now() };
+  event(t, '⚠ AI noticed: ' + reason, 'ai');
+  notify('c', 'trouble', t, `${PARENT_ROLE} may be stuck`, t.title + ' — ' + reason);
+}
+function clearTrouble(t) { if (t.trouble) { t.trouble = null; event(t, 'Back on track', 'ai'); } }
+
+function aiSay(t, text) { pushMsg(t, 'ai', text); }
+function aiNext(t) {
+  const line = SCRIPTS[t.script][t.si];
+  if (!line) { aiSay(t, 'I understand. Could you tell me a little more so I can help?'); return; }
+  t.si++;
+  aiSay(t, line.text);
+  if (line.step != null && line.step > t.step) setStep(t, line.step);
+  if (line.trouble) setTrouble(t, line.trouble);
+  if (line.clearTrouble) clearTrouble(t);
+}
+function scheduleAI(taskId, fn) {
+  if (!S.autoAI) return;
+  const t = T(taskId); if (!t) return;
+  t.aiTyping = true;
+  setTimeout(() => { const t2 = T(taskId); if (!t2) return; t2.aiTyping = false; (fn || aiNext)(t2); save(); }, 1600);
+}
+
+function startTask(cat, desc) {
+  const c = CATS[cat];
+  const t = mkTask({
+    title: cat === 'other' ? (desc.slice(0, 40) || 'Get help') : (cat === 'insurance' && /mri/i.test(desc) ? 'Call insurance about denied MRI claim' : c.title),
+    cat, script: c.script, steps: (cat === 'insurance' ? INS_STEPS : GEN_STEPS).slice(),
+  });
+  pushMsg(t, 'parent', desc || '(no description)');
+  event(t, `${PARENT_ROLE} started the task`, 'parent');
+  S.tasks.unshift(t);
+  notify('c', 'started', t, `${PARENT_ROLE} started a task`, t.title);
+  scheduleAI(t.id);
+  return t;
+}
+function parentSend(t, text) { pushMsg(t, 'parent', text); scheduleAI(t.id); }
+function requestHelp(t, to, note) {
+  t.help = { to, note, status: 'pending', ts: now() };
+  pushMsg(t, 'system', `🙋 You asked ${to === 'both' ? CHILD + ' and ' + SIBLING : to} for help` + (note ? `: “${note}”` : ''));
+  event(t, `${PARENT_ROLE} asked ${to === 'both' ? 'both children' : to} for help`, 'parent');
+  if (to === CHILD || to === 'both') notify('c', 'help', t, `🙋 ${PARENT_ROLE} needs your help`, t.title + (note ? ` — “${note}”` : ''));
+}
+function childJoin(t) {
+  if (t.joined) return;
+  t.joined = true; t.watching = true;
+  if (t.help && t.help.status === 'pending') t.help.status = 'accepted';
+  pushMsg(t, 'system', SYS_TR.joined.en, { tr: SYS_TR.joined });
+  event(t, `${CHILD} jumped in`, 'child');
+  notify('p', 'joined', t, `${CHILD} is here to help`, SYS_TR.joined[S.lang] || SYS_TR.joined.en);
+}
+function childLeave(t) { t.joined = false; pushMsg(t, 'system', SYS_TR.left.en, { tr: SYS_TR.left }); }
+function childDecline(t, i) {
+  const d = DECLINES[i];
+  if (t.help) t.help.status = 'declined';
+  pushMsg(t, 'child', d.en, { tr: d, tag: "Can't help right now" });
+  event(t, `${CHILD} can't help right now — sent a note`, 'child');
+  notify('p', 'declined', t, `Message from ${CHILD}`, d[S.lang] || d.en);
+}
+function childSend(t, text) { pushMsg(t, 'child', text); event(t, `${CHILD} sent a message`, 'child'); }
+function addContext(t, name, note) {
+  t.contexts.push({ name, note, ts: now() });
+  pushMsg(t, 'system', `📎 ${CHILD} gave the AI more information`, { attach: name || null, note: note || null });
+  event(t, `${CHILD} added context: ${name || '“' + note + '”'}`, 'child');
+  const fixesCard = name && /card \(front\)/i.test(name) && t.script === 'insurance' && t.si <= 3;
+  scheduleAI(t.id, t2 => {
+    if (fixesCard) {
+      aiSay(t2, `Thanks ${CHILD}! I can see the Member ID on the card: XGB 4821 1930. ${PARENT}, you don't need to look for it anymore 😊`);
+      clearTrouble(t2); t2.si = 3;
+    } else {
+      aiSay(t2, `Thanks ${CHILD}, I'll use ${name ? '“' + name + '”' : 'your note'} to help your mom.`);
+    }
+  });
+}
+function draftSummary(t) {
+  if (t.script === 'insurance') return {
+    outcome: 'Blue Cross will re-process the MRI claim (reference R-48213). A decision will come in 10–14 business days.',
+    open: ['Watch the mail for the new decision letter (around Dec 10)', "If denied again, ask Dr. Kim's office for the pre-authorization number"],
+  };
+  return { outcome: `${t.title} — finished with help from the AI.`, open: [] };
+}
+function completeTask(t, outcome, open) {
+  t.status = 'done'; t.doneAt = now(); t.step = t.steps.length - 1; t.trouble = null; t.watching = false; t.joined = false;
+  if (t.help && t.help.status === 'pending') t.help.status = 'closed';
+  t.summary = { outcome, open };
+  event(t, `${PARENT_ROLE} confirmed the result and marked it complete`, 'parent');
+  notify('c', 'done', t, `🎉 ${PARENT_ROLE} finished a task!`, t.title);
+}
+function sendFeedback(t, from, heart, text, tr) {
+  t.feedback.push({ id: uid(), from, heart, text, tr: tr || null, ts: now(), seen: false });
+  if (from === 'c') notify('p', 'feedback', t, `${CHILD} sent you ${heart ? 'a ❤️' : 'a message'}`, (heart ? '❤️ ' : '') + ((tr && tr[S.lang]) || text || ''));
+  else notify('c', 'feedback', t, `${PARENT_ROLE} replied ${heart ? '❤️' : ''}`, text || '');
+}
+function toggleReaction(t, who, emo) {
+  const i = t.reactions.findIndex(r => r.who === who && r.emo === emo);
+  if (i >= 0) t.reactions.splice(i, 1); else {
+    t.reactions.push({ who, emo, ts: now() });
+    if (who === 'c') notify('p', 'feedback', t, `${CHILD} reacted ${emo}`, t.title);
+  }
+}
+
+/* ============================================================
+   Local (per-window) UI state
+   ============================================================ */
+const ui = {
+  p: { screen: 'home', task: null, draft: '', cat: null, desc: '', modal: null, helpTo: CHILD, helpNote: '', orig: {}, outcome: '', open: '', reply: '' },
+  c: { screen: 'home', task: null, draft: '', modal: null, ctxNote: '', fb: '', celebrated: {}, tab: 'active' },
+  seen: { p: 0, c: 0 }, toast: { p: null, c: null },
+  w: { task: null, ai: '', psay: '', trouble: '' },
+};
+ui.seen.p = ui.seen.c = Math.max(0, ...S.notifs.map(n => n.ts));
+
+const P = new URLSearchParams(location.search);
+let VIEW = P.get('view') || 'both';
+let WIZ = P.has('wizard') ? P.get('wizard') === '1' : VIEW === 'both' || VIEW === 'wizard';
+
+/* ============================================================
+   Helpers
+   ============================================================ */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nl = s => esc(s).replace(/\n/g, '<br>');
+const clock = ts => new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+function ago(ts) {
+  const m = Math.round((now() - ts) / MIN);
+  if (m < 1) return 'just now'; if (m < 60) return m + ' min ago';
+  const h = Math.round(m / 60); if (h < 24) return h + ' h ago';
+  return Math.round(h / 24) + ' d ago';
+}
+function dayTime(ts) { const d = new Date(ts); return d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ', ' + clock(ts); }
+const unread = to => S.notifs.filter(n => n.to === to && !n.read).length;
+function tracker(t) {
+  return `<ol class="tracker">${t.steps.map((s, i) => `<li class="${i < t.step || t.status === 'done' ? 'done' : i === t.step ? 'cur' : ''}">${esc(s)}</li>`).join('')}</ol>`;
+}
+function progressBar(t) {
+  const pct = t.status === 'done' ? 100 : Math.round((t.step / (t.steps.length - 1)) * 100 * 0.9 + 5);
+  return `<div class="bar"><i style="width:${pct}%"></i></div>`;
+}
+function statusChip(t) {
+  if (t.status === 'done') return '<span class="chip dark">Done ✓</span>';
+  if (t.help && t.help.status === 'pending' && t.help.to !== SIBLING) return '<span class="chip warn">🙋 Asked for help</span>';
+  if (t.trouble) return '<span class="chip warn">⚠ Might be stuck</span>';
+  return '<span class="chip live">In progress</span>';
+}
+function attachHtml(name) { return name ? `<div class="file"><div class="ph"></div><span>${esc(name)}</span></div>` : ''; }
+
+/* message bubble from a given viewer's perspective */
+function bubble(m, role, t) {
+  if (m.from === 'system') {
+    let txt = m.text;
+    if (role === 'p' && m.tr && S.lang !== 'en') txt = m.tr[S.lang] || m.text;
+    return `<div class="sys">${esc(txt)}${m.attach ? '<br>' + attachHtml(m.attach) : ''}${m.note ? `<div style="font-style:italic">“${esc(m.note)}”</div>` : ''}</div>`;
+  }
+  const mine = (role === 'p' && m.from === 'parent') || (role === 'c' && m.from === 'child');
+  const who = m.from === 'ai' ? 'AI helper' : m.from === 'parent' ? (role === 'p' ? 'You' : PARENT_ROLE) : (role === 'c' ? 'You' : CHILD);
+  let body = nl(m.text), trLine = '';
+  if (role === 'p' && m.from === 'child' && S.lang !== 'en') {
+    const showOrig = ui.p.orig[m.id];
+    const translated = (m.tr && m.tr[S.lang]) || m.text;
+    body = nl(showOrig ? m.text : translated);
+    trLine = `<div class="tr">🌐 ${showOrig ? 'Original (English)' : 'Translated to ' + LANG_SHORT[S.lang]} · <button class="linkbtn" data-act="p-orig" data-arg="${m.id}">${showOrig ? 'Show translation' : 'Show original'}</button></div>`;
+  }
+  return `<div class="bubble ${mine ? 'me' : ''} ${m.from === 'ai' ? 'ai' : ''} ${m.from === 'child' ? 'child' : ''}" ${mine ? '' : 'style="align-self:flex-start"'}>
+    <div class="from">${who}${m.tag ? ` <span class="chip">${esc(m.tag)}</span>` : ''}<span style="margin-left:auto">${clock(m.ts)}</span></div>
+    ${body}${attachHtml(m.attach)}${trLine}</div>`;
+}
+function transcript(t, role) {
+  return t.msgs.map(m => bubble(m, role, t)).join('') + (t.aiTyping ? '<div class="typing ai-typing">✨ AI helper is typing…</div>' : '');
+}
+function toastHtml(role) {
+  const n = ui.toast[role];
+  return n ? `<div class="toast" data-act="${role}-notif" data-arg="${n.id}"><div class="app">Bridge · now</div><b>${esc(n.title)}</b><div class="muted">${esc(n.body)}</div></div>` : '';
+}
+function notifList(role) {
+  const list = S.notifs.filter(n => n.to === role).slice().reverse();
+  if (!list.length) return '<p class="muted">No notifications yet.</p>';
+  return list.map(n => `<div class="card click" data-act="${role}-notif" data-arg="${n.id}" style="${n.read ? '' : 'border-width:2.5px'}">
+    <div class="row between"><b>${n.read ? '' : '● '}${esc(n.title)}</b><span class="muted">${ago(n.ts)}</span></div><div class="muted">${esc(n.body)}</div></div>`).join('');
+}
+
+/* ============================================================
+   PARENT screens
+   ============================================================ */
+function renderParent() {
+  const u = ui.p, t = u.task && T(u.task);
+  let html = '';
+  const bell = `<button class="icon-btn" data-act="p-go" data-arg="notifs" title="Notifications">🔔${unread('p') ? `<span class="badge">${unread('p')}</span>` : ''}</button>`;
+  const back = to => `<button class="icon-btn" data-act="p-go" data-arg="${to || 'home'}">←</button>`;
+
+  if (u.screen === 'home') {
+    const active = S.tasks.filter(x => x.status === 'active');
+    const done = S.tasks.filter(x => x.status === 'done');
+    const newFb = S.tasks.reduce((a, x) => a + x.feedback.filter(f => f.from === 'c' && !f.seen).length + 0, 0);
+    html = `<div class="hdr"><div class="ttl">Bridge</div>${bell}</div>
+    <div class="body">
+      <div style="font-size:22px;font-weight:700;margin:4px 0 2px">Hello, ${PARENT} 👋</div>
+      <div class="muted" style="margin-bottom:14px">What do you need help with today?</div>
+      <button class="btn primary big" data-act="p-go" data-arg="new-cat">＋ Get help with something</button>
+      ${newFb ? `<div class="card click warn" data-act="p-open" data-arg="${S.tasks.find(x => x.feedback.some(f => f.from === 'c' && !f.seen)).id}" style="margin-top:12px">💌 <b>${newFb} new message${newFb > 1 ? 's' : ''} from your family</b><div class="muted">Tap to read</div></div>` : ''}
+      <div class="h2">Working on now</div>
+      ${active.length ? active.map(x => `<div class="card click" data-act="p-open" data-arg="${x.id}">
+        <div class="row between"><b>${esc(x.title)}</b><span>›</span></div>
+        <div class="muted" style="margin:4px 0">Step ${x.step + 1} of ${x.steps.length}: ${esc(x.steps[x.step])}</div>${progressBar(x)}
+        ${x.watching ? `<div class="muted" style="margin-top:6px">👁 ${CHILD} is watching</div>` : ''}</div>`).join('') : '<p class="muted">Nothing in progress.</p>'}
+      <div class="h2">Finished</div>
+      ${done.length ? done.map(x => {
+        const nf = x.feedback.filter(f => f.from === 'c' && !f.seen).length + x.reactions.filter(r => r.who === 'c').length;
+        return `<div class="card click" data-act="p-open" data-arg="${x.id}"><div class="row between"><b>✓ ${esc(x.title)}</b>${x.feedback.some(f => f.from === 'c' && !f.seen) ? '<span class="chip warn">💌 New</span>' : x.feedback.length || x.reactions.length ? '<span class="chip">💬 ' + (x.feedback.length + x.reactions.length) + '</span>' : ''}</div><div class="muted">${dayTime(x.doneAt)}</div></div>`;
+      }).join('') : '<p class="muted">No finished tasks yet.</p>'}
+    </div>`;
+  }
+  else if (u.screen === 'notifs') {
+    html = `<div class="hdr">${back()}<div class="ttl">Notifications</div></div><div class="body">${notifList('p')}</div>`;
+  }
+  else if (u.screen === 'new-cat') {
+    html = `<div class="hdr">${back()}<div class="ttl">New task</div></div>
+    <div class="body"><div style="font-size:19px;font-weight:700;margin-bottom:12px">What do you need help with?</div>
+      <div class="tiles">${Object.entries(CATS).map(([k, c]) => `<div class="tile" data-act="p-cat" data-arg="${k}"><span class="em">${c.icon}</span>${c.label}</div>`).join('')}</div>
+      <p class="muted" style="margin-top:14px">The AI helper will guide you step by step. ${CHILD} and ${SIBLING} will be able to see how it's going.</p></div>`;
+  }
+  else if (u.screen === 'new-desc') {
+    const c = CATS[u.cat];
+    html = `<div class="hdr">${back('new-cat')}<div class="ttl">${c.icon} ${c.label}</div></div>
+    <div class="body">
+      <div style="font-size:19px;font-weight:700;margin-bottom:8px">Tell me what happened</div>
+      <div class="muted" style="margin-bottom:8px">You can write in any language.</div>
+      <textarea class="txt" id="p-desc" data-model="p.desc" rows="5" placeholder="e.g. My insurance denied my MRI. I need to call them…">${esc(u.desc)}</textarea>
+      <div class="row" style="margin-top:8px"><button class="btn grow ghost" data-act="noop">🎤 Speak instead</button><button class="btn grow ghost" data-act="noop">📷 Add a photo</button></div>
+      <button class="btn primary big" style="margin-top:16px" data-act="p-start">Start getting help →</button>
+    </div>`;
+  }
+  else if (u.screen === 'chat' && t) {
+    const waiting = t.help && t.help.status === 'pending';
+    html = `<div class="hdr">${back()}<div class="ttl">${esc(t.title)}<div class="sub">with AI helper</div></div>
+      ${t.joined ? `<span class="watch">💬 ${CHILD} is here</span>` : t.watching ? `<span class="watch" title="${CHILD} is watching this conversation">👁 ${CHILD} watching</span>` : ''}</div>
+      ${tracker(t)}
+      <div class="chat" id="chat-p">${transcript(t, 'p')}</div>
+      <div class="foot">
+        ${waiting ? `<div class="banner">⏳ Waiting for ${t.help.to === 'both' ? 'your children' : t.help.to}… They got a notification.</div>` : ''}
+        ${t.status === 'active' ? `
+        <div class="row"><button class="btn grow" data-act="p-help" ${waiting ? 'disabled' : ''}>🙋 Ask my child</button><button class="btn grow" data-act="p-finish">✅ I'm done</button></div>
+        <div class="row"><button class="icon-btn" data-act="noop" title="Add photo">📷</button><input class="txt grow" id="p-draft" data-model="p.draft" data-enter="p-send" placeholder="Type a message…" value="${esc(u.draft)}"><button class="btn primary" data-act="p-send">Send</button></div>`
+        : `<button class="btn" data-act="p-open" data-arg="${t.id}">See summary</button>`}
+      </div>`;
+    if (u.modal === 'help') html += `<div class="overlay" data-act="p-close-modal"><div class="sheet" data-stop>
+      <h3>Ask for help</h3><div class="muted" style="margin-bottom:8px">Who should help you?</div>
+      ${[CHILD, SIBLING, 'both'].map(w => `<button class="btn opt ${u.helpTo === w ? 'on' : ''}" data-act="p-helpto" data-arg="${w}">${w === 'both' ? '👥 Both children' : '👤 ' + w}</button>`).join('')}
+      <div class="muted" style="margin:8px 0 6px">Add a note (optional)</div>
+      <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:6px">${HELP_NOTES.map(n => `<button class="btn sm" data-act="p-helpnote" data-arg="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+      <input class="txt" id="p-helpnote" data-model="p.helpNote" value="${esc(u.helpNote)}" placeholder="Write a note…">
+      <div class="muted" style="margin:8px 0">They will see this conversation and can join it.</div>
+      <button class="btn primary big" data-act="p-help-send">Send request</button>
+      <button class="btn" style="width:100%;margin-top:6px" data-act="p-close-modal">Cancel</button></div></div>`;
+  }
+  else if (u.screen === 'confirm' && t) {
+    const helped = t.events.filter(e => e.who === 'child');
+    html = `<div class="hdr">${back('chat')}<div class="ttl">Check your result</div></div>
+    <div class="body">
+      <div class="banner ai-note" style="margin-bottom:10px">✨ The AI wrote this summary for you. You can change it before sending.</div>
+      <div class="h2">What happened</div>
+      <textarea class="txt" id="p-outcome" data-model="p.outcome" rows="4">${esc(u.outcome)}</textarea>
+      ${helped.length ? `<div class="h2">${CHILD} helped with</div><ul class="plain">${helped.map(e => `<li>${esc(e.text)}</li>`).join('')}</ul>` : ''}
+      <button class="btn primary big" style="margin-top:16px" data-act="p-confirm">Send to ${CHILD} & ${SIBLING}</button>
+    </div>`;
+  }
+  else if (u.screen === 'success' && t) {
+    html = `<div class="body" style="display:flex;flex-direction:column;justify-content:center;text-align:center">
+      <div style="font-size:72px;line-height:1">🎉</div>
+      <div style="font-size:26px;font-weight:700;margin:12px 0 6px">You did it, ${PARENT}!</div>
+      <div style="margin-bottom:6px">“${esc(t.title)}” is finished.</div>
+      <div class="muted" style="margin-bottom:24px">We sent the summary to ${CHILD} and ${SIBLING}.</div>
+      <button class="btn primary big" data-act="p-open" data-arg="${t.id}">See summary</button>
+      <button class="btn" style="width:100%;margin-top:8px" data-act="p-go" data-arg="home">Back to home</button>
+    </div>`;
+  }
+  else if (u.screen === 'detail' && t) {
+    const fb = t.feedback.slice().sort((a, b) => a.ts - b.ts);
+    const reacts = t.reactions.filter(r => r.who === 'c');
+    html = `<div class="hdr">${back()}<div class="ttl">${esc(t.title)}<div class="sub">Finished ${dayTime(t.doneAt)}</div></div></div>
+    <div class="body">
+      <div class="card"><div class="h2" style="margin-top:0">What happened</div>${nl(t.summary.outcome)}
+        ${t.summary.open.length ? `<div class="h2">Still to do</div><ul class="plain">${t.summary.open.map(o => `<li>${esc(o)}</li>`).join('')}</ul>` : ''}
+        <div style="margin-top:8px"><button class="linkbtn" data-act="p-chat" data-arg="${t.id}">See the conversation</button></div></div>
+      <div class="h2">Messages from your family</div>
+      ${reacts.length ? `<div class="card">${reacts.map(r => `<span style="font-size:22px">${r.emo}</span>`).join(' ')} <span class="muted">from ${CHILD}</span></div>` : ''}
+      ${fb.length ? fb.map(f => {
+        const fromC = f.from === 'c';
+        let text = f.text || '', trLine = '';
+        if (fromC && f.text && S.lang !== 'en') {
+          const so = ui.p.orig[f.id];
+          text = so ? f.text : ((f.tr && f.tr[S.lang]) || f.text);
+          trLine = `<div class="tr">🌐 ${so ? 'Original (English)' : 'Translated to ' + LANG_SHORT[S.lang]} · <button class="linkbtn" data-act="p-orig" data-arg="${f.id}">${so ? 'Show translation' : 'Show original'}</button></div>`;
+        }
+        return `<div class="card" style="${fromC ? '' : 'background:var(--fill2);margin-left:30px'}"><div class="from">${fromC ? CHILD : 'You'}<span style="margin-left:auto">${ago(f.ts)}</span></div>
+          ${f.heart ? '<span style="font-size:24px">❤️</span> ' : ''}${nl(text)}${trLine}</div>`;
+      }).join('') : (reacts.length ? '' : '<p class="muted">No messages yet. We\'ll let you know when they reply.</p>')}
+      <div class="h2">Send something back</div>
+      <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:6px"><button class="btn" data-act="p-heart">❤️ Send a heart</button>${PARENT_REPLIES.map(r => `<button class="btn sm" data-act="p-reply-preset" data-arg="${esc(r)}">${esc(r)}</button>`).join('')}</div>
+      <div class="row"><input class="txt grow" id="p-reply" data-model="p.reply" data-enter="p-reply" value="${esc(u.reply)}" placeholder="Write a message…"><button class="btn primary" data-act="p-reply">Send</button></div>
+    </div>`;
+  }
+  else { ui.p.screen = 'home'; return renderParent(); }
+  return html + toastHtml('p');
+}
+
+/* ============================================================
+   CHILD screens
+   ============================================================ */
+function renderChild() {
+  const u = ui.c, t = u.task && T(u.task);
+  let html = '';
+  const bell = `<button class="icon-btn" data-act="c-go" data-arg="notifs" title="Notifications">🔔${unread('c') ? `<span class="badge">${unread('c')}</span>` : ''}</button>`;
+  const back = to => `<button class="icon-btn" data-act="c-go" data-arg="${to || 'home'}">←</button>`;
+
+  if (u.screen === 'home') {
+    const active = S.tasks.filter(x => x.status === 'active');
+    const done = S.tasks.filter(x => x.status === 'done');
+    const list = u.tab === 'active' ? active : done;
+    html = `<div class="hdr"><div class="ttl">${PARENT_ROLE}'s tasks</div>${bell}</div>
+    <div class="body">
+      <div class="row" style="margin-bottom:10px"><div class="seg" style="width:100%"><button class="grow ${u.tab === 'active' ? 'on' : ''}" data-act="c-tab" data-arg="active">In progress (${active.length})</button><button class="grow ${u.tab === 'done' ? 'on' : ''}" data-act="c-tab" data-arg="done">Completed (${done.length})</button></div></div>
+      ${list.length ? list.map(x => `<div class="card click ${x.status === 'active' && (x.trouble || (x.help && x.help.status === 'pending' && x.help.to !== SIBLING)) ? 'warn' : ''}" data-act="c-open" data-arg="${x.id}">
+        <div class="row between" style="align-items:flex-start"><b>${esc(x.title)}</b>${statusChip(x)}</div>
+        ${x.status === 'active' ? `
+          <div class="muted" style="margin:4px 0 5px">Step ${x.step + 1} of ${x.steps.length}: <b style="color:var(--ink)">${esc(x.steps[x.step])}</b></div>${progressBar(x)}
+          ${x.trouble ? `<div style="margin-top:6px;font-size:12.5px">⚠ ${esc(x.trouble.reason)} · <span class="muted">${ago(x.trouble.ts)}</span></div>` : ''}
+          ${x.help && x.help.status === 'pending' && x.help.to !== SIBLING ? `<div style="margin-top:6px;font-size:12.5px">🙋 ${PARENT_ROLE} asked for your help${x.help.note ? `: “${esc(x.help.note)}”` : ''}</div>` : ''}
+          <div class="row between" style="margin-top:6px"><span class="muted">Started ${clock(x.startedAt)} · active ${ago(x.lastAt)}</span><span class="chip">👁 Watch live</span></div>`
+        : `<div class="muted" style="margin-top:4px">Finished ${dayTime(x.doneAt)}</div>${x.summary ? `<div style="font-size:12.5px;margin-top:4px">${esc(x.summary.outcome)}</div>` : ''}
+           <div class="row between" style="margin-top:6px"><span class="muted">${x.summary && x.summary.open.length ? x.summary.open.length + ' item(s) still open' : 'Nothing open'}</span><span class="chip">📋 Report</span></div>`}
+      </div>`).join('') : `<p class="muted">${u.tab === 'active' ? `${PARENT_ROLE} isn't working on anything right now. You'll get a notification when a task starts.` : 'No completed tasks yet.'}</p>`}
+    </div>`;
+  }
+  else if (u.screen === 'notifs') {
+    html = `<div class="hdr">${back()}<div class="ttl">Notifications</div></div><div class="body">${notifList('c')}</div>`;
+  }
+  else if (u.screen === 'live' && t) {
+    const pending = t.help && t.help.status === 'pending' && t.help.to !== SIBLING;
+    html = `<div class="hdr">${back()}<div class="ttl">${esc(t.title)}<div class="sub">${PARENT_ROLE} + AI helper ${t.joined ? '+ you' : ''}</div></div>${t.status === 'active' ? '<span class="chip live">LIVE</span>' : '<span class="chip dark">Done</span>'}</div>
+      ${tracker(t)}
+      ${t.trouble && t.status === 'active' ? `<div class="banner" style="border-radius:0;border-width:0 0 1.5px">⚠ <b>${PARENT_ROLE} might be stuck</b> on “${esc(t.steps[t.step])}” — ${esc(t.trouble.reason)} <span class="muted">(${ago(t.trouble.ts)})</span></div>` : ''}
+      ${pending ? `<div class="banner" style="border-radius:0;border-width:0 0 1.5px">🙋 <b>${PARENT_ROLE} asked for your help</b>${t.help.note ? `: “${esc(t.help.note)}”` : ''}
+        <div class="row" style="margin-top:6px"><button class="btn sm primary" data-act="c-join">Jump in to help</button><button class="btn sm" data-act="c-decline-open">Can't right now</button></div></div>` : ''}
+      <div class="chat" id="chat-c">${transcript(t, 'c')}</div>
+      <div class="foot">
+        ${t.status !== 'active' ? `<button class="btn primary" data-act="c-report" data-arg="${t.id}">📋 View task report</button>` :
+        !t.joined ? `<div class="muted" style="text-align:center">You're watching quietly. ${PARENT_ROLE} can see that you're here 👁</div>
+          <div class="row"><button class="btn grow" data-act="c-ctx-open">📎 Add context for AI</button><button class="btn grow primary" data-act="c-join">💬 Jump in</button></div>` :
+        `<div class="row between"><span class="muted">You're in the conversation · messages are auto-translated for ${PARENT_ROLE}</span><button class="linkbtn" data-act="c-leave">Leave</button></div>
+          <div class="row"><button class="icon-btn" data-act="c-ctx-open" title="Add context">📎</button><input class="txt grow" id="c-draft" data-model="c.draft" data-enter="c-send" placeholder="Message ${PARENT_ROLE} & AI…" value="${esc(u.draft)}"><button class="btn primary" data-act="c-send">Send</button></div>`}
+      </div>`;
+    if (u.modal === 'decline') html += `<div class="overlay" data-act="c-close-modal"><div class="sheet" data-stop>
+      <h3>Can't help right now?</h3><div class="muted" style="margin-bottom:10px">Pick a kind message. ${PARENT_ROLE} will get it in ${LANG_SHORT[S.lang]}.</div>
+      ${DECLINES.map((d, i) => `<button class="btn opt" data-act="c-decline" data-arg="${i}">${esc(d.en)}</button>`).join('')}
+      <button class="btn" style="width:100%" data-act="c-close-modal">Cancel</button></div></div>`;
+    if (u.modal === 'ctx') html += `<div class="overlay" data-act="c-close-modal"><div class="sheet" data-stop>
+      <h3>📎 Add context for the AI</h3><div class="muted" style="margin-bottom:10px">Share something ${PARENT_ROLE} might be missing. The AI will use it in this conversation.</div>
+      <div class="h2" style="margin-top:0">From your files</div>
+      ${CONTEXT_FILES.map(f => `<button class="btn opt" data-act="c-ctx-file" data-arg="${esc(f)}"><span class="row"><span class="ph" style="width:26px;height:26px;flex:none"></span>${esc(f)}</span></button>`).join('')}
+      <button class="btn opt ghost" data-act="noop">⬆ Upload a photo or file…</button>
+      <div class="h2">Or write a note</div>
+      <textarea class="txt" id="c-ctxnote" data-model="c.ctxNote" rows="2" placeholder="e.g. Mom's Member ID is on the back of the blue card">${esc(u.ctxNote)}</textarea>
+      <button class="btn primary" style="width:100%;margin-top:8px" data-act="c-ctx-note">Add note</button>
+      <button class="btn" style="width:100%;margin-top:6px" data-act="c-close-modal">Cancel</button></div></div>`;
+  }
+  else if (u.screen === 'report' && t) {
+    const firstView = !u.celebrated[t.id];
+    const contrib = t.events.filter(e => e.who === 'child');
+    const myFb = t.feedback.slice().sort((a, b) => a.ts - b.ts);
+    const mine = new Set(t.reactions.filter(r => r.who === 'c').map(r => r.emo));
+    const dur = Math.max(1, Math.round((t.doneAt - t.startedAt) / MIN));
+    html = `<div class="hdr">${back()}<div class="ttl">Task report</div><button class="icon-btn" data-act="c-live" data-arg="${t.id}" title="Full conversation">💬</button></div>
+    <div class="body">
+      ${firstView ? `<div class="celebrate"><div class="em">🎉</div><div style="font-size:18px;font-weight:700;margin-top:6px">${PARENT_ROLE} finished it!</div><div class="muted" style="color:var(--ink)">“${esc(t.title)}”</div></div>` : ''}
+      <div style="font-size:17px;font-weight:700">${esc(t.title)}</div>
+      <div class="muted">✓ Completed by ${PARENT_ROLE} · ${dayTime(t.doneAt)} · took ${dur} min</div>
+      <div class="h2">Outcome</div><div class="card">${nl(t.summary ? t.summary.outcome : '')}</div>
+      <div class="h2">Still open</div>
+      <div class="card">${t.summary && t.summary.open.length ? `<ul class="plain" style="margin:0">${t.summary.open.map(o => `<li>${esc(o)}</li>`).join('')}</ul>` : '<span class="muted">Nothing — all done!</span>'}</div>
+      <div class="h2">What you contributed</div>
+      <div class="card">${contrib.length ? `<ul class="plain" style="margin:0">${contrib.map(e => `<li>${esc(e.text)}</li>`).join('')}</ul>` : `<span class="muted">${PARENT_ROLE} handled this one without you 💪</span>`}</div>
+      <div class="h2">Timeline</div>
+      <ul class="timeline">${t.events.map(e => `<li class="${e.who === 'child' ? 'child' : ''}"><span class="t">${clock(e.ts)}</span>${esc(e.text)}</li>`).join('')}</ul>
+      <div class="h2">Send ${PARENT_ROLE} some love</div>
+      <div class="react" style="margin-bottom:8px">${REACTIONS.map(e => `<button class="${mine.has(e) ? 'on' : ''}" data-act="c-react" data-arg="${e}">${e}</button>`).join('')}</div>
+      <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:6px">${FEEDBACK.map((f, i) => `<button class="btn sm" data-act="c-fb-preset" data-arg="${i}">${esc(f.en)}</button>`).join('')}</div>
+      <div class="row"><input class="txt grow" id="c-fb" data-model="c.fb" data-enter="c-fb" value="${esc(u.fb)}" placeholder="Write a message…"><button class="btn primary" data-act="c-fb">Send</button></div>
+      <div class="muted" style="margin-top:4px">🌐 ${PARENT_ROLE} will read this in ${LANG_SHORT[S.lang]}.</div>
+      ${myFb.length ? `<div class="h2">Messages</div>${myFb.map(f => `<div class="card" style="${f.from === 'c' ? 'background:var(--fill2);margin-left:30px' : ''}"><div class="from">${f.from === 'c' ? 'You' : PARENT_ROLE}<span style="margin-left:auto">${ago(f.ts)}</span></div>${f.heart ? '<span style="font-size:22px">❤️</span> ' : ''}${nl(f.text || '')}</div>`).join('')}` : ''}
+    </div>`;
+  }
+  else { ui.c.screen = 'home'; return renderChild(); }
+  return html + toastHtml('c');
+}
+
+/* ============================================================
+   WIZARD (facilitator) panel
+   ============================================================ */
+function renderWizard() {
+  const tasks = S.tasks;
+  if (!ui.w.task || !T(ui.w.task)) ui.w.task = (tasks.find(x => x.status === 'active') || tasks[0] || {}).id || null;
+  const t = ui.w.task && T(ui.w.task);
+  const script = t ? SCRIPTS[t.script] : [];
+  return `<h2>🧙 Wizard-of-Oz panel</h2>
+  <div class="muted">Facilitator only. Plays the AI and (optionally) the other family member. Everything syncs live to the phones — also across browser windows on this computer.</div>
+  <fieldset><legend>Scenario</legend>
+    <div class="wrap"><button class="btn" data-act="w-load" data-arg="child">Load: Child study (tasks 1–5)</button><button class="btn" data-act="w-load" data-arg="parent">Load: Parent study (tasks 6–9)</button><button class="btn" data-act="w-load" data-arg="blank">Blank</button></div>
+    <label class="ck" style="margin-top:8px"><input type="checkbox" data-act="w-auto" ${S.autoAI ? 'checked' : ''}> Auto-reply with scripted AI lines</label>
+    <div class="row" style="margin-top:6px"><span>Parent's language</span><select class="txt" style="width:auto;padding:4px" data-act="w-lang">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" ${S.lang === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+  </fieldset>
+  <fieldset><legend>Task</legend>
+    ${tasks.length ? `<select class="txt" data-act="w-task">${tasks.map(x => `<option value="${x.id}" ${x.id === ui.w.task ? 'selected' : ''}>${x.status === 'done' ? '✓ ' : '● '}${esc(x.title)}</option>`).join('')}</select>` : '<div class="muted">No tasks yet — have the parent start one.</div>'}
+    ${t ? `<div class="row" style="margin-top:6px;flex-wrap:wrap"><span>Step:</span><button class="btn" data-act="w-step" data-arg="-1">◀</button><b>${t.step + 1}. ${esc(t.steps[t.step])}</b><button class="btn" data-act="w-step" data-arg="1">▶</button></div>
+      <div class="muted" style="margin-top:4px">Status: ${t.status}${t.watching ? ' · child watching' : ''}${t.joined ? ' · child joined' : ''}${t.help ? ' · help ' + t.help.status : ''}${t.trouble ? ' · ⚠ trouble' : ''}</div>` : ''}
+  </fieldset>
+  ${t && t.status === 'active' ? `
+  <fieldset><legend>🤖 Speak as AI</legend>
+    <div class="muted">Scripted lines (highlighted = next). Click any to send.</div>
+    <div class="script">${script.map((l, i) => `<button class="${i === t.si ? 'next' : ''}" data-act="w-line" data-arg="${i}">${i + 1}. ${esc(l.text.slice(0, 90))}${l.text.length > 90 ? '…' : ''}${l.trouble ? ' <b>[⚠ trouble]</b>' : ''}</button>`).join('')}</div>
+    <div class="wrap" style="margin:6px 0">${AI_QUICK.map((q, i) => `<button class="btn" data-act="w-quick" data-arg="${i}">${esc(q)}</button>`).join('')}</div>
+    <textarea class="txt" id="w-ai" data-model="w.ai" rows="2" placeholder="Free-form AI reply…">${esc(ui.w.ai)}</textarea>
+    <div class="row" style="margin-top:4px"><button class="btn primary" data-act="w-ai">Send as AI</button><button class="btn" data-act="w-typing">${t.aiTyping ? 'Stop' : 'Show'} “typing…”</button></div>
+    <div class="row" style="margin-top:8px"><input class="txt grow" id="w-trouble" data-model="w.trouble" value="${esc(ui.w.trouble)}" placeholder="Trouble reason…"><button class="btn" data-act="w-trouble">${t.trouble ? 'Clear ⚠' : 'Flag ⚠'}</button></div>
+  </fieldset>
+  <fieldset><legend>👩 Act as parent</legend>
+    <div class="row"><input class="txt grow" id="w-psay" data-model="w.psay" value="${esc(ui.w.psay)}" placeholder="Parent message…"><button class="btn" data-act="w-psay">Send</button></div>
+    <div class="wrap" style="margin-top:6px"><button class="btn" data-act="w-phelp">Request help from ${CHILD}</button><button class="btn" data-act="w-pdone">Confirm & complete task</button></div>
+  </fieldset>
+  <fieldset><legend>🧑 Act as child</legend>
+    <div class="wrap"><button class="btn" data-act="w-cwatch">${t.watching ? 'Stop watching' : 'Start watching'}</button><button class="btn" data-act="w-cjoin">Jump in</button><button class="btn" data-act="w-cdecline">Decline (kind msg)</button><button class="btn" data-act="w-cctx">Add insurance card</button></div>
+  </fieldset>` : ''}
+  ${t && t.status === 'done' ? `<fieldset><legend>Feedback</legend><div class="wrap">
+    <button class="btn" data-act="w-cfb">Child sends ❤️ + message</button><button class="btn" data-act="w-pfb">Parent sends ❤️ back</button></div></fieldset>` : ''}
+  <fieldset><legend>Push test</legend><div class="wrap">
+    <button class="btn" data-act="w-pstart">Parent starts insurance task</button></div></fieldset>`;
+}
+
+/* ============================================================
+   Render all (preserving focus/scroll)
+   ============================================================ */
+function renderAll() {
+  const ae = document.activeElement;
+  const focus = ae && ae.id ? { id: ae.id, s: ae.selectionStart, e: ae.selectionEnd } : null;
+  const scrolls = {};
+  document.querySelectorAll('.chat,.body,.sheet,.script').forEach((el, i) => {
+    const k = (el.id || el.closest('[id]').id) + ':' + el.className;
+    scrolls[k] = { top: el.scrollTop, atBottom: el.scrollHeight - el.scrollTop - el.clientHeight < 40, h: el.scrollHeight };
+  });
+
+  document.body.classList.toggle('single', VIEW === 'parent' || VIEW === 'child');
+  document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.view === VIEW));
+  document.getElementById('wizToggle').checked = WIZ;
+  $('#devP').classList.toggle('hidden', !(VIEW === 'both' || VIEW === 'parent'));
+  $('#devC').classList.toggle('hidden', !(VIEW === 'both' || VIEW === 'child'));
+  $('#wiz').classList.toggle('hidden', !(WIZ || VIEW === 'wizard'));
+
+  checkToasts('p'); checkToasts('c');
+  if (VIEW === 'both' || VIEW === 'parent') $('#scrP').innerHTML = renderParent();
+  if (VIEW === 'both' || VIEW === 'child') $('#scrC').innerHTML = renderChild();
+  if (WIZ || VIEW === 'wizard') $('#wiz').innerHTML = renderWizard();
+
+  document.querySelectorAll('.chat,.body,.sheet,.script').forEach(el => {
+    const k = (el.id || el.closest('[id]').id) + ':' + el.className;
+    const o = scrolls[k];
+    if (el.classList.contains('chat')) { if (!o || o.atBottom || el.scrollHeight !== o.h) el.scrollTop = el.scrollHeight; else el.scrollTop = o.top; }
+    else if (o) el.scrollTop = o.top;
+  });
+  if (focus) { const el = document.getElementById(focus.id); if (el) { el.focus(); try { el.setSelectionRange(focus.s, focus.e); } catch (x) {} } }
+}
+const $ = s => document.querySelector(s);
+
+const toastTimers = {};
+function checkToasts(role) {
+  const fresh = S.notifs.filter(n => n.to === role && n.ts > ui.seen[role]);
+  if (!fresh.length) return;
+  ui.seen[role] = Math.max(...fresh.map(n => n.ts));
+  ui.toast[role] = fresh[fresh.length - 1];
+  clearTimeout(toastTimers[role]);
+  toastTimers[role] = setTimeout(() => { ui.toast[role] = null; renderAll(); }, 5000);
+}
+
+/* ============================================================
+   Navigation helpers (local)
+   ============================================================ */
+function cLeaveLive() {
+  const t = ui.c.task && T(ui.c.task);
+  if (ui.c.screen === 'live' && t && t.status === 'active' && t.watching && !t.joined) { t.watching = false; persist(); }
+}
+function cOpen(id) {
+  const t = T(id); if (!t) return;
+  cLeaveLive();
+  ui.c.task = id; ui.c.modal = null;
+  if (t.status === 'done') { ui.c.screen = 'report'; }
+  else { ui.c.screen = 'live'; if (!t.watching) { t.watching = true; event(t, `${CHILD} started watching`, 'child-watch'); } persist(); }
+  renderAll();
+  if (t.status === 'done') setTimeout(() => { ui.c.celebrated[id] = true; }, 50);
+}
+function pOpen(id) {
+  const t = T(id); if (!t) return;
+  ui.p.task = id; ui.p.modal = null;
+  if (t.status === 'done') {
+    ui.p.screen = 'detail';
+    let changed = false; t.feedback.forEach(f => { if (f.from === 'c' && !f.seen) { f.seen = true; changed = true; } });
+    if (changed) persist();
+  } else ui.p.screen = 'chat';
+  renderAll();
+}
+function openNotif(role, id) {
+  const n = S.notifs.find(x => x.id === id); if (!n) return;
+  n.read = true; ui.toast[role] = null; persist();
+  if (!n.taskId) return renderAll();
+  if (role === 'c') { const t = T(n.taskId); if (t && t.status === 'done' && n.kind !== 'done') ui.c.celebrated[t.id] = true; cOpen(n.taskId); }
+  else pOpen(n.taskId);
+}
+
+/* ============================================================
+   Event handling
+   ============================================================ */
+document.addEventListener('input', e => {
+  const m = e.target.dataset && e.target.dataset.model; if (!m) return;
+  const [a, b] = m.split('.'); ui[a][b] = e.target.value;
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey && e.target.dataset && e.target.dataset.enter) { e.preventDefault(); act(e.target.dataset.enter, null, e.target); }
+});
+document.addEventListener('change', e => {
+  const a = e.target.dataset && e.target.dataset.act; if (!a) return;
+  if (a === 'w-auto') { S.autoAI = e.target.checked; save(); }
+  if (a === 'w-lang') { S.lang = e.target.value; save(); }
+  if (a === 'w-task') { ui.w.task = e.target.value; renderAll(); }
+});
+document.addEventListener('click', e => {
+  const vb = e.target.closest('#viewSeg button');
+  if (vb) { VIEW = vb.dataset.view; if (VIEW === 'both') WIZ = true; if (VIEW === 'parent' || VIEW === 'child') WIZ = false; history.replaceState(null, '', '?view=' + VIEW); renderAll(); return; }
+  if (e.target.id === 'wizToggle') { WIZ = e.target.checked; renderAll(); return; }
+  const el = e.target.closest('[data-act]');
+  if (!el || el.tagName === 'SELECT' || (el.tagName === 'INPUT' && el.type === 'checkbox')) return;
+  if (el.classList.contains('overlay') && e.target.closest('[data-stop]')) return;
+  act(el.dataset.act, el.dataset.arg, el);
+});
+
+function act(a, arg) {
+  const pt = ui.p.task && T(ui.p.task), ct = ui.c.task && T(ui.c.task), wt = ui.w.task && T(ui.w.task);
+  switch (a) {
+    case 'noop': return;
+    /* ---- parent ---- */
+    case 'p-go': ui.p.screen = arg; ui.p.modal = null; if (arg === 'new-cat') ui.p.desc = ''; return renderAll();
+    case 'p-cat': ui.p.cat = arg; ui.p.screen = 'new-desc'; return renderAll();
+    case 'p-start': { const t = startTask(ui.p.cat, ui.p.desc.trim()); ui.p.task = t.id; ui.p.screen = 'chat'; ui.p.desc = ''; return save(); }
+    case 'p-open': return pOpen(arg);
+    case 'p-chat': ui.p.task = arg; ui.p.screen = 'chat'; return renderAll();
+    case 'p-send': { const v = ui.p.draft.trim(); if (!v || !pt) return; ui.p.draft = ''; parentSend(pt, v); return save(); }
+    case 'p-orig': ui.p.orig[arg] = !ui.p.orig[arg]; return renderAll();
+    case 'p-help': ui.p.modal = 'help'; ui.p.helpTo = CHILD; ui.p.helpNote = ''; return renderAll();
+    case 'p-helpto': ui.p.helpTo = arg; return renderAll();
+    case 'p-helpnote': ui.p.helpNote = arg; return renderAll();
+    case 'p-close-modal': ui.p.modal = null; return renderAll();
+    case 'p-help-send': if (!pt) return; requestHelp(pt, ui.p.helpTo, ui.p.helpNote.trim()); ui.p.modal = null; return save();
+    case 'p-finish': { if (!pt) return; const d = draftSummary(pt); ui.p.outcome = d.outcome; ui.p.open = d.open.join('\n'); ui.p.screen = 'confirm'; return renderAll(); }
+    case 'p-confirm': if (!pt) return; completeTask(pt, ui.p.outcome.trim(), ui.p.open.split('\n').map(s => s.trim()).filter(Boolean)); ui.p.screen = 'success'; return save();
+    case 'p-heart': if (!pt) return; sendFeedback(pt, 'p', true, ''); return save();
+    case 'p-reply-preset': if (!pt) return; sendFeedback(pt, 'p', false, arg); return save();
+    case 'p-reply': { const v = ui.p.reply.trim(); if (!v || !pt) return; ui.p.reply = ''; sendFeedback(pt, 'p', false, v); return save(); }
+    case 'p-notif': return openNotif('p', arg);
+    /* ---- child ---- */
+    case 'c-go': cLeaveLive(); ui.c.screen = arg; ui.c.modal = null; return renderAll();
+    case 'c-tab': ui.c.tab = arg; return renderAll();
+    case 'c-open': return cOpen(arg);
+    case 'c-live': ui.c.task = arg; ui.c.screen = 'live'; return renderAll();
+    case 'c-report': ui.c.task = arg; ui.c.screen = 'report'; renderAll(); setTimeout(() => { ui.c.celebrated[arg] = true; }, 50); return;
+    case 'c-join': if (!ct) return; childJoin(ct); return save();
+    case 'c-leave': if (!ct) return; childLeave(ct); return save();
+    case 'c-send': { const v = ui.c.draft.trim(); if (!v || !ct) return; ui.c.draft = ''; childSend(ct, v); return save(); }
+    case 'c-decline-open': ui.c.modal = 'decline'; return renderAll();
+    case 'c-decline': if (!ct) return; childDecline(ct, +arg); ui.c.modal = null; return save();
+    case 'c-ctx-open': ui.c.modal = 'ctx'; return renderAll();
+    case 'c-ctx-file': if (!ct) return; addContext(ct, arg, null); ui.c.modal = null; return save();
+    case 'c-ctx-note': { const v = ui.c.ctxNote.trim(); if (!v || !ct) return; addContext(ct, null, v); ui.c.ctxNote = ''; ui.c.modal = null; return save(); }
+    case 'c-close-modal': ui.c.modal = null; return renderAll();
+    case 'c-react': if (!ct) return; toggleReaction(ct, 'c', arg); return save();
+    case 'c-fb-preset': if (!ct) return; sendFeedback(ct, 'c', false, FEEDBACK[+arg].en, FEEDBACK[+arg]); return save();
+    case 'c-fb': { const v = ui.c.fb.trim(); if (!v || !ct) return; ui.c.fb = ''; sendFeedback(ct, 'c', false, v); return save(); }
+    case 'c-notif': return openNotif('c', arg);
+    /* ---- wizard ---- */
+    case 'w-load':
+      if (!confirm('Replace the current prototype data with this scenario?')) return;
+      S = arg === 'blank' ? Object.assign(scenario('x'), { tasks: [], notifs: [] }) : scenario(arg);
+      S.rev = Date.now();
+      ui.p.screen = 'home'; ui.c.screen = 'home'; ui.p.modal = ui.c.modal = null; ui.w.task = null; ui.c.celebrated = {}; ui.c.tab = 'active';
+      ui.seen.p = ui.seen.c = Math.max(0, ...S.notifs.map(n => n.ts)); ui.toast = { p: null, c: null };
+      return save();
+    case 'w-step': if (!wt) return; setStep(wt, wt.step + +arg); return save();
+    case 'w-line': { if (!wt) return; wt.si = +arg; wt.aiTyping = false; aiNext(wt); return save(); }
+    case 'w-quick': if (!wt) return; wt.aiTyping = false; aiSay(wt, AI_QUICK[+arg]); return save();
+    case 'w-ai': { const v = ui.w.ai.trim(); if (!v || !wt) return; ui.w.ai = ''; wt.aiTyping = false; aiSay(wt, v); return save(); }
+    case 'w-typing': if (!wt) return; wt.aiTyping = !wt.aiTyping; return save();
+    case 'w-trouble': if (!wt) return; if (wt.trouble) clearTrouble(wt); else setTrouble(wt, ui.w.trouble.trim() || 'Seems confused about the current step'); ui.w.trouble = ''; return save();
+    case 'w-psay': { const v = ui.w.psay.trim(); if (!v || !wt) return; ui.w.psay = ''; parentSend(wt, v); return save(); }
+    case 'w-phelp': if (!wt) return; requestHelp(wt, CHILD, HELP_NOTES[0]); return save();
+    case 'w-pdone': { if (!wt) return; const d = draftSummary(wt); completeTask(wt, d.outcome, d.open); return save(); }
+    case 'w-cwatch': if (!wt) return; wt.watching = !wt.watching; return save();
+    case 'w-cjoin': if (!wt) return; childJoin(wt); return save();
+    case 'w-cdecline': if (!wt) return; childDecline(wt, 0); return save();
+    case 'w-cctx': if (!wt) return; addContext(wt, CONTEXT_FILES[0], null); return save();
+    case 'w-cfb': if (!wt) return; sendFeedback(wt, 'c', true, FEEDBACK[0].en, FEEDBACK[0]); return save();
+    case 'w-pfb': if (!wt) return; sendFeedback(wt, 'p', true, PARENT_REPLIES[0]); return save();
+    case 'w-pstart': { const t = startTask('insurance', 'My insurance denied the MRI I got in October. I need to call them but my English on the phone is not good.'); ui.w.task = t.id; return save(); }
+  }
+}
+
+window.addEventListener('beforeunload', () => {
+  const t = ui.c.task && T(ui.c.task);
+  if ((VIEW === 'child') && t && t.watching && !t.joined) { t.watching = false; persist(); }
+});
+persist();
+renderAll();
+</script>
+</body>
+</html>
